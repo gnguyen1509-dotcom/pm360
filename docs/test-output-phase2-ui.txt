@@ -1,0 +1,14 @@
+PASS Dashboard: khách thuê distinct = Khách thuê đang thuê 3 Đếm khách distinct
+PASS Sơ đồ HN001 hiển thị 7 phòng leaf (kỳ vọng 7)
+PASS Phòng 201 ghi tên công ty: 201 Đang thuê · 20 m² · Công ty A (giả lập) · HĐ HD-2026-001 · 5.500.000 ₫
+PASS 20/12: phòng 202 cùng Công ty A, thuộc gói: 202 Đang thuê · 25 m² · Công ty A (giả lập) · HĐ HD-2026-001 · thuộc gói
+PASS Công ty ABC: 1 khách, 2 hợp đồng (HN001 + DN001)
+PASS Quản lý lưu nháp phụ lục → chuyển sang màn xem trước
+PASS Xem trước 12/2026 (giá mới từ 16/12): 12/2026 | 13.000.000 ₫ | 13.258.065 ₫ | 258.065 ₫
+PASS Gửi duyệt
+PASS Quản lý không được duyệt: ✗ Không có quyền: Không có quyền lease.approve trên tài sản/tổ chức này
+PASS Chủ sở hữu duyệt
+PASS Xác nhận ký
+PASS Áp dụng: ✓ Đã áp dụng phụ lục và phát hành chứng từ chênh lệch (nếu có)
+PASS Lịch sử hợp đồng có v1 và v2 (PL-01)
+PASS Áp dụng trước ngày hiệu lực bị chặn: ✗ Xung đột: Chưa đến ngày hiệu lực 2026-12-16
