@@ -1,0 +1,19 @@
+{
+  "name": "pm360",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "db:reset": "./scripts/db-reset.sh",
+    "test": "./scripts/test.sh",
+    "db:seed": "PM360_DB=pm360_dev ./scripts/db-reset.sh --seed"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "private": true,
+  "type": "module"
+}
