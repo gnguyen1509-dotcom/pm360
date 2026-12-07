@@ -420,3 +420,20 @@ test('DB11 sổ: cấm DML trực tiếp, mất cân bằng bị từ chối, b�
   await generate(c, '2026-11-01');
   await expectError(q(`UPDATE receivable_items SET amount=1 WHERE receivable_id IN (SELECT id FROM receivables WHERE contract_id=$1)`, [c]), 'PM403');
 });
+
+test('Quy tắc chủ sở hữu: tiền thuê tính từ ngày nhận mặt bằng (kể cả NEXT_PERIOD)', async () => {
+  const o = await makeOrg();
+  const c = await contractA(o);
+  // hiệu lực 10/12, phòng 202 bàn giao 16/12; 201 đổi giá từ kỳ sau
+  await change(c, 'COMBINED', '2026-12-10', { pricing_method: 'PER_UNIT', proration_method: 'NEXT_PERIOD',
+    units: [{ unit_id: o.units['201'], rent: 6500000 }, { unit_id: o.units['202'], rent: 6000000, handover_date: '2026-12-16' }] });
+  assert.deepEqual((await obligations(c, '2026-12-01', '2027-02-01')).map(r => r.amt),
+    [5500000 + Math.round(6000000 * 16 / 31), 12500000]);
+  // Giá gói: ngày hiệu lực phải = ngày nhận mặt bằng; phòng cũ giữ giá cũ đến trước ngày đó
+  const o2 = await makeOrg();
+  const c2 = await contractA(o2);
+  const pl = { pricing_method: 'PACKAGE', total_monthly_rent: 10000000, units: [{ unit_id: o2.units['201'] }, { unit_id: o2.units['202'] }] };
+  await expectError(change(c2, 'EXPAND', '2026-12-01', { ...pl, handover_date: '2026-12-16' }), 'PM422', 'ngày nhận mặt bằng');
+  await change(c2, 'EXPAND', '2026-12-16', { ...pl, handover_date: '2026-12-16' });
+  assert.equal((await obligations(c2, '2026-12-01', '2027-01-01'))[0].amt, Math.round(5500000 * 15 / 31) + Math.round(10000000 * 16 / 31));
+});
