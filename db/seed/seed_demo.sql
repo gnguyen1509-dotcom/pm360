@@ -67,7 +67,8 @@ BEGIN
   -- Công ty A: 201, 5,5 triệu, trả 3 tháng/lần, cọc 11 triệu
   cA := lease_create_contract(org, jsonb_build_object('contract_no','HD-2026-001','property_id',hn,'tenant_id',tA,
           'start_date','2026-11-01','end_date','2027-10-31','payment_cycle',3,'due_day',5,'deposit_required',11000000,
-          'pricing_method','PER_UNIT','units', jsonb_build_array(jsonb_build_object('unit_id',u->>'201','rent',5500000))));
+          'pricing_method','PER_UNIT','units', jsonb_build_array(jsonb_build_object('unit_id',u->>'201','rent',5500000)),
+          'other_charges', jsonb_build_array(jsonb_build_object('charge_type','SERVICE','amount',500000))));
   PERFORM lease_contract_transition(cA,'submit'); PERFORM lease_contract_transition(cA,'approve');
   PERFORM lease_contract_transition(cA,'sign', NULL, '{"signed_at":"2026-10-25T09:00:00+07"}');
   PERFORM fin_deposit_transaction(cA, '{"type":"RECEIVE","amount":11000000,"date":"2026-10-25","idempotency_key":"seed-dep-a"}');

@@ -75,12 +75,12 @@ Lệnh: `npm test` (= `scripts/test-migrations.sh` + `node --test tests/*.test.m
 ## 8. Quyết định chủ sở hữu (Kai, 07/12/2026) và trạng thái
 | # | Điểm | Quyết định | Triển khai |
 |---|---|---|---|
-| 1 | Làm tròn kỳ chuyển tiếp | Chưa trả lời — giữ mặc định: ngày thực tế từng tháng, làm tròn VND từng đoạn | Cần xác nhận |
+| 1 | Làm tròn kỳ chuyển tiếp | Làm tròn đến đồng | Giữ ROUND half-up về đồng cho từng đoạn ngày |
 | 2 | Hạn thanh toán chứng từ điều chỉnh | Ngay thời điểm bàn giao phòng | Migration 0009: due_date = ngày bàn giao (không có thì ngày hiệu lực) |
 | 3 | Giá tổng/thỏa thuận | Bổ sung sau khi hai bên thỏa thuận | Nhập trong phụ lục (case DL), chỉ có hiệu lực sau duyệt + ký |
 | 4 | Tiền thuê kỳ tiếp theo / giá mới | Tính từ thời điểm nhận (bàn giao) mặt bằng thêm | Migration 0008/0009: phòng mới tính tiền từ handover_date; phòng đang thuê giữ giá cũ đến ngày bàn giao, giá mới/giá gói từ ngày bàn giao |
 | 5 | Tài khoản kế toán | Vào tài khoản thanh toán của công ty cho thuê | Migration 0009: thu tiền thuê và cọc ghi Nợ TK ngân hàng của công ty (bank_accounts → ledger_account); seed TK 11211 |
-| 6 | Hoàn tiền dư trả trước | Chưa trả lời | Giữ ở TK 3388, hoàn tiền cần quy trình duyệt (chưa làm) |
+| 6 | Khách trả dư | Trừ vào chi phí ngoài tiền thuê hàng tháng | Migration 0010: tiền dư (TK 3388) tự phân bổ vào phần phí dịch vụ/gửi xe/quản lý/khác của khoản thu đã phát hành khi sinh khoản thu; không trừ tiền thuê, không hoàn tiền |
 | 7 | Cột bổ sung so với từ điển (mục 7) | Chưa trả lời | Cần xác nhận |
 
-Kiểm thử sau thay đổi: 29/29 pass, migration rollback PASS (`docs/test-output-phase1.txt`).
+Kiểm thử sau thay đổi: 30/30 pass, migration rollback PASS (`docs/test-output-phase1.txt`).

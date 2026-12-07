@@ -459,3 +459,28 @@ test('Quyết định chủ sở hữu: giá mới từ ngày bàn giao, hạn t
   assert.equal(await accountBalance(o.org, '1121'), 0);
   await trialBalanced(o.org);
 });
+
+test('Quyết định chủ sở hữu: tiền trả dư tự trừ vào phí ngoài tiền thuê, không trừ tiền thuê, không hoàn', async () => {
+  const o = await makeOrg();
+  const id = await val(`SELECT lease_create_contract($1,$2)`, [o.org, { contract_no: 'HD-SVC', property_id: o.prop, tenant_id: o.tA,
+    start_date: '2026-11-01', end_date: '2027-10-31', payment_cycle: 3, due_day: 5, pricing_method: 'PER_UNIT',
+    units: [{ unit_id: o.units['201'], rent: 5500000 }], other_charges: [{ charge_type: 'SERVICE', amount: 500000 }] }]);
+  for (const a of ['submit', 'approve', 'sign', 'activate']) await q(`SELECT lease_contract_transition($1,$2)`, [id, a]);
+  await generate(id, '2026-11-01');
+  const inv = await one(`SELECT id, total_amount FROM receivables WHERE contract_id=$1`, [id]);
+  assert.equal(inv.total_amount, 18000000);
+  const p = await pay(o, 18000000, 'SVC-1');
+  await q(`SELECT fin_allocate_payment($1,$2,'svc')`, [p, JSON.stringify([{ receivable_id: inv.id, amount: 18000000 }])]);
+  // giảm giá 1 triệu từ 01/12 → dư 2 triệu (tháng 12, tháng 1); phí dịch vụ được giữ ở phiên bản mới
+  const k = await change(id, 'REPRICE', '2026-12-01', { pricing_method: 'PER_UNIT', unit_rents: { [o.units['201']]: 4500000 } });
+  await apply(k);
+  assert.equal(await val(`SELECT count(*)::int FROM contract_charges WHERE contract_version_id=(app.latest_signed_version($1)).id AND charge_type='SERVICE'`, [id]), 1);
+  assert.equal(await val(`SELECT unallocated FROM v_payment_balances WHERE payment_id=$1`, [p]), 2000000);
+  await generate(id, '2027-02-01', '2027-02-01');      // kỳ 02–04/2027: thuê 13,5 tr + dịch vụ 1,5 tr
+  const feb = await one(`SELECT receivable_id, total_effective, allocated, outstanding FROM v_receivable_balances WHERE contract_id=$1 AND period_start='2027-02-01'`, [id]);
+  assert.deepEqual([feb.total_effective, feb.allocated, feb.outstanding], [15000000, 1500000, 13500000], 'chỉ trừ 1,5 tr phí dịch vụ');
+  assert.equal(await val(`SELECT unallocated FROM v_payment_balances WHERE payment_id=$1`, [p]), 500000, 'phần dư còn lại giữ cho kỳ sau');
+  await generate(id, '2027-02-01', '2027-02-01');      // chạy lại không trừ thêm
+  assert.equal(await val(`SELECT allocated FROM v_receivable_balances WHERE receivable_id=$1`, [feb.receivable_id]), 1500000);
+  await trialBalanced(o.org);
+});
