@@ -10,6 +10,10 @@ DECLARE
 BEGIN
   INSERT INTO organizations (id, name) VALUES ('00000000-0000-0000-0000-00000000a001', 'Công ty Quản lý BĐS Demo (giả lập)') RETURNING id INTO org;
   PERFORM app.seed_chart_of_accounts(org);
+  -- tài khoản thanh toán của công ty cho thuê (quyết định chủ sở hữu 07/12/2026); số TK giả lập, không lưu plaintext
+  INSERT INTO ledger_accounts (organization_id, code, name, account_type) VALUES (org, '11211', 'TGNH – TK thanh toán Công ty cho thuê', 'ASSET');
+  INSERT INTO bank_accounts (organization_id, bank_name, account_holder, ledger_account_id)
+  SELECT org, 'Ngân hàng giả lập', 'Công ty Quản lý BĐS Demo (giả lập)', id FROM ledger_accounts WHERE organization_id = org AND code = '11211';
   INSERT INTO accounting_periods (organization_id, start_date, end_date)
   SELECT org, m::date, (m + interval '1 month - 1 day')::date FROM generate_series('2026-09-01'::date, '2028-12-01'::date, interval '1 month') m;
 

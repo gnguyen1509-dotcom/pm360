@@ -32,8 +32,8 @@ export async function createLeaseChange(fd: FormData) {
       const u: Record<string, unknown> = { unit_id: id };
       const rent = String(fd.get(`rent_${id}`) || '').replace(/\D/g, '');
       if (pricing === 'PER_UNIT') u.rent = rent === '' ? null : Number(rent);
-      const rf = String(fd.get(`rent_from_${id}`) || '');
-      if (rf) u.rent_from = rf;
+      const hd = String(fd.get(`handover_${id}`) || '');
+      if (hd) u.handover_date = hd;               // tiền thuê tính từ ngày nhận mặt bằng
       return u;
     });
     const payload: Record<string, unknown> = {
@@ -41,7 +41,10 @@ export async function createLeaseChange(fd: FormData) {
       proration_method: String(fd.get('proration_method') || 'ACTUAL_DAYS'),
     };
     const total = String(fd.get('total_monthly_rent') || '').replace(/\D/g, '');
-    if (pricing !== 'PER_UNIT') payload.total_monthly_rent = total === '' ? null : Number(total);
+    if (pricing !== 'PER_UNIT') {
+      payload.total_monthly_rent = total === '' ? null : Number(total);
+      payload.handover_date = eff;                // giá gói: hiệu lực = ngày nhận mặt bằng
+    }
     const dep = String(fd.get('deposit_required') || '').replace(/\D/g, '');
     if (dep !== '') payload.deposit_required = Number(dep);
     const end = String(fd.get('contract_end_date') || '');

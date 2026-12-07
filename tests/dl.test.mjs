@@ -433,7 +433,29 @@ test('Quy tắc chủ sở hữu: tiền thuê tính từ ngày nhận mặt b�
   const o2 = await makeOrg();
   const c2 = await contractA(o2);
   const pl = { pricing_method: 'PACKAGE', total_monthly_rent: 10000000, units: [{ unit_id: o2.units['201'] }, { unit_id: o2.units['202'] }] };
-  await expectError(change(c2, 'EXPAND', '2026-12-01', { ...pl, handover_date: '2026-12-16' }), 'PM422', 'ngày nhận mặt bằng');
-  await change(c2, 'EXPAND', '2026-12-16', { ...pl, handover_date: '2026-12-16' });
+  await change(c2, 'EXPAND', '2026-12-01', { ...pl, handover_date: '2026-12-16' });  // giá gói áp từ ngày bàn giao
   assert.equal((await obligations(c2, '2026-12-01', '2027-01-01'))[0].amt, Math.round(5500000 * 15 / 31) + Math.round(10000000 * 16 / 31));
+});
+
+test('Quyết định chủ sở hữu: giá mới từ ngày bàn giao, hạn thanh toán = ngày bàn giao, tiền vào TK công ty', async () => {
+  const o = await makeOrg();
+  // tài khoản thanh toán của công ty cho thuê
+  const la = await val(`INSERT INTO ledger_accounts(organization_id,code,name,account_type) VALUES ($1,'11211','TGNH – TK thanh toán Công ty cho thuê','ASSET') RETURNING id`, [o.org]);
+  await q(`INSERT INTO bank_accounts(organization_id,bank_name,account_holder,ledger_account_id) VALUES ($1,'Ngân hàng giả lập','Công ty cho thuê (giả lập)',$2)`, [o.org, la]);
+  const c = await contractA(o, { cycle: 1 });
+  await generate(c, '2026-12-01');
+  // hiệu lực 01/12, phòng 202 bàn giao 16/12; 201 tăng 6,5 triệu nhưng chỉ từ ngày bàn giao
+  const k = await change(c, 'EXPAND', '2026-12-01', { pricing_method: 'PER_UNIT',
+    units: [{ unit_id: o.units['201'], rent: 6500000 }, { unit_id: o.units['202'], rent: 6000000, handover_date: '2026-12-16' }] });
+  const dec = Math.round(5500000 * 15 / 31) + Math.round(6500000 * 16 / 31) + Math.round(6000000 * 16 / 31);
+  assert.equal((await obligations(c, '2026-12-01', '2027-01-01'))[0].amt, dec);
+  assert.equal((await obligations(c, '2027-01-01', '2027-02-01'))[0].amt, 12500000);
+  const r = await apply(k, '2026-12-20', '2026-12-20');
+  assert.equal(Number(r.adjustment_total), dec - 5500000);
+  assert.equal(await val(`SELECT due_date::text FROM receivables WHERE id=$1`, [r.adjustment_receivable_id]), '2026-12-16', 'hạn = ngày bàn giao');
+  // thu tiền & cọc ghi vào TK thanh toán công ty cho thuê
+  await pay(o, 1000000, 'BANK-X', '2026-12-20');
+  assert.equal(await accountBalance(o.org, '11211'), 11000000 + 1000000);
+  assert.equal(await accountBalance(o.org, '1121'), 0);
+  await trialBalanced(o.org);
 });

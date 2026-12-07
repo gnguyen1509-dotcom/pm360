@@ -72,11 +72,15 @@ Lệnh: `npm test` (= `scripts/test-migrations.sh` + `node --test tests/*.test.m
 - `lease_change_cases.payload_json/payload_hash/last_error/row_version`.
 - `payments.idempotency_key/payload_hash`; `payment_allocations.reversal_event_id/replaces_allocation_id/idempotency_key`; `deposit_transactions.event_id/idempotency_key`.
 
-## 8. Cần chủ sở hữu xác nhận
-1. Cách tính kỳ chuyển tiếp mặc định: theo ngày thực tế của từng tháng, làm tròn VND từng đoạn (half-up). Có đúng chính sách?
-2. Chứng từ điều chỉnh tăng: hạn thanh toán đang đặt = ngày ghi sổ. Muốn cộng thêm bao nhiêu ngày, hay gộp vào kỳ thu kế tiếp?
-3. Giá "thỏa thuận đặc biệt" (`SPECIAL`) đang xử lý như giá gói cấp hợp đồng + điều khoản trong `terms_json`. Có cần dạng khác (ví dụ theo m²)?
-4. ~~NEXT_PERIOD~~ — **Đã xác nhận 07/12/2026: tiền thuê tính từ thời điểm nhận mặt bằng.** Triển khai ở migration 0008: `handover_date` là ngày bắt đầu tính tiền phòng mới (kể cả khi chọn áp giá mới từ kỳ sau); với giá gói, ngày hiệu lực phụ lục phải bằng ngày nhận mặt bằng. Test bổ sung pass (28/28).
-5. Hệ thống tài khoản (1111, 1121, 131, 3387, 3388, 344, 5113) là đề xuất nội bộ, cần kế toán duyệt.
-6. Khi giảm giá đã trả đủ, phần dư đang giữ thành tiền trả trước (TK 3388); hoàn tiền cần quy trình duyệt riêng (chưa làm).
-7. Danh sách cột bổ sung ở mục 7.
+## 8. Quyết định chủ sở hữu (Kai, 07/12/2026) và trạng thái
+| # | Điểm | Quyết định | Triển khai |
+|---|---|---|---|
+| 1 | Làm tròn kỳ chuyển tiếp | Chưa trả lời — giữ mặc định: ngày thực tế từng tháng, làm tròn VND từng đoạn | Cần xác nhận |
+| 2 | Hạn thanh toán chứng từ điều chỉnh | Ngay thời điểm bàn giao phòng | Migration 0009: due_date = ngày bàn giao (không có thì ngày hiệu lực) |
+| 3 | Giá tổng/thỏa thuận | Bổ sung sau khi hai bên thỏa thuận | Nhập trong phụ lục (case DL), chỉ có hiệu lực sau duyệt + ký |
+| 4 | Tiền thuê kỳ tiếp theo / giá mới | Tính từ thời điểm nhận (bàn giao) mặt bằng thêm | Migration 0008/0009: phòng mới tính tiền từ handover_date; phòng đang thuê giữ giá cũ đến ngày bàn giao, giá mới/giá gói từ ngày bàn giao |
+| 5 | Tài khoản kế toán | Vào tài khoản thanh toán của công ty cho thuê | Migration 0009: thu tiền thuê và cọc ghi Nợ TK ngân hàng của công ty (bank_accounts → ledger_account); seed TK 11211 |
+| 6 | Hoàn tiền dư trả trước | Chưa trả lời | Giữ ở TK 3388, hoàn tiền cần quy trình duyệt (chưa làm) |
+| 7 | Cột bổ sung so với từ điển (mục 7) | Chưa trả lời | Cần xác nhận |
+
+Kiểm thử sau thay đổi: 29/29 pass, migration rollback PASS (`docs/test-output-phase1.txt`).

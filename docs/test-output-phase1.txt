@@ -1,39 +1,40 @@
-Chạy lúc 2026-12-07 05:15 UTC
+Chạy lúc 2026-12-07 05:17 UTC
 bảng sau migrate=38, sau rollback=0, sau migrate lại=38
 MIGRATION ROLLBACK TEST: PASS
-✔ DL01 thêm 202 giá riêng → 1 tenant, 1 HĐ, 2 phòng, 11,5 triệu (95.426385ms)
-✔ DL02 giá gói 10 triệu → không cộng giá phòng lần nữa (55.281049ms)
-✔ DL03 HĐ riêng cho 202 → 1 tenant, 2 HĐ, 2 phòng; công nợ riêng và tổng hợp (53.086298ms)
-✔ DL04 ngày 16 tháng 30 ngày 5,5 → 10 triệu = 7,75 triệu; đã phát hành 5,5 → delta +2,25 (63.230882ms)
-✔ DL05 đã thu trước 3 tháng, đổi giá → delta từng kỳ, giữ giao dịch gốc (77.247553ms)
-✔ DL06 giảm giá đã trả đủ → credit đúng, thành dư trả trước, không sửa payment (70.155082ms)
-✔ DL07 cọc giữ 11 triệu, tăng yêu cầu 20 triệu → cần thêm 9; thực giữ 11 đến khi nhận (44.025421ms)
-✔ DL08 trả một phòng → HĐ còn hiệu lực với phòng còn lại, giá theo phụ lục (34.726833ms)
-✔ DL09 chuyển phòng ngày X: phòng cũ kết thúc trước X, phòng mới bắt đầu X (33.762294ms)
-✔ DL10 hai người cùng chọn phòng trống → chỉ một thành công (đồng thời thật) (197.171173ms)
-✔ DL11 thuê nguyên tầng (cha) → không chồng lấn leaf, kể cả giữ chỗ tương lai (57.538255ms)
-✔ DL12 phụ lục chưa ký / hiệu lực tương lai → không ghi doanh thu sớm, as-of đúng (98.889208ms)
-✔ DL13 retry sign/apply/generate và stale version → không trùng; stale trả conflict (150.844769ms)
-✔ DL14 kỳ đã khóa → không sửa sổ cũ; điều chỉnh ghi vào kỳ mở (89.285782ms)
-✔ DL15 phân bổ giá gói 10 triệu theo tỷ lệ → tổng 10 triệu, không thêm phải thu/bút toán (57.364286ms)
-✔ DL16 nhân viên ngoài phạm vi / tổ chức khác → RLS và RPC từ chối (128.586896ms)
-✔ DL17 tra cứu trước/sau ngày hiệu lực → giữ lịch sử, đúng số khách distinct (79.916175ms)
-✔ DL18 giữ chỗ hết hạn / lỗi khi áp dụng → giải phóng đúng, không mất block đã ký, retry được (180.810938ms)
-✔ DL19 miễn thuê phòng mới / giá chuyển tiếp cố định → đúng số thỏa thuận, không tự miễn gói (230.123499ms)
-✔ DL20 chia/gộp khi còn cam kết tương lai → chặn; giữ lịch sử mã phòng (87.963854ms)
-✔ DB03/DB04 16,5 triệu nhận 10 triệu → còn 6,5; cọc riêng; retry & phân bổ đồng thời không vượt (72.351084ms)
-✔ DB11 sổ: cấm DML trực tiếp, mất cân bằng bị từ chối, bút toán bất biến (78.544563ms)
-✔ Quy tắc chủ sở hữu: tiền thuê tính từ ngày nhận mặt bằng (kể cả NEXT_PERIOD) (157.693825ms)
-✔ A. Thuê thêm 202 giá 6.000.000 → 2 phòng, 45 m², 11.500.000/tháng (103.182791ms)
-✔ B. Giá trọn gói 10.000.000 → tổng đúng 10.000.000, không cộng giá riêng (81.019995ms)
-✔ C. Đổi từ 16/11 (tháng 30 ngày) → 7.750.000; đã phát hành 5.500.000 → chỉ tăng 2.250.000 (98.858608ms)
-✔ D. Trả trước 3 tháng → điều chỉnh từng kỳ, không tạo lại khoản đã thanh toán (101.150104ms)
-✔ E. Trả lại một phòng → giải phóng đúng phòng, hợp đồng giữ phòng còn lại (63.064132ms)
-ℹ tests 28
+✔ DL01 thêm 202 giá riêng → 1 tenant, 1 HĐ, 2 phòng, 11,5 triệu (107.046995ms)
+✔ DL02 giá gói 10 triệu → không cộng giá phòng lần nữa (62.657624ms)
+✔ DL03 HĐ riêng cho 202 → 1 tenant, 2 HĐ, 2 phòng; công nợ riêng và tổng hợp (52.835458ms)
+✔ DL04 ngày 16 tháng 30 ngày 5,5 → 10 triệu = 7,75 triệu; đã phát hành 5,5 → delta +2,25 (62.18437ms)
+✔ DL05 đã thu trước 3 tháng, đổi giá → delta từng kỳ, giữ giao dịch gốc (64.194776ms)
+✔ DL06 giảm giá đã trả đủ → credit đúng, thành dư trả trước, không sửa payment (69.87722ms)
+✔ DL07 cọc giữ 11 triệu, tăng yêu cầu 20 triệu → cần thêm 9; thực giữ 11 đến khi nhận (45.286789ms)
+✔ DL08 trả một phòng → HĐ còn hiệu lực với phòng còn lại, giá theo phụ lục (34.346586ms)
+✔ DL09 chuyển phòng ngày X: phòng cũ kết thúc trước X, phòng mới bắt đầu X (37.337936ms)
+✔ DL10 hai người cùng chọn phòng trống → chỉ một thành công (đồng thời thật) (206.002764ms)
+✔ DL11 thuê nguyên tầng (cha) → không chồng lấn leaf, kể cả giữ chỗ tương lai (64.88429ms)
+✔ DL12 phụ lục chưa ký / hiệu lực tương lai → không ghi doanh thu sớm, as-of đúng (140.244358ms)
+✔ DL13 retry sign/apply/generate và stale version → không trùng; stale trả conflict (196.080842ms)
+✔ DL14 kỳ đã khóa → không sửa sổ cũ; điều chỉnh ghi vào kỳ mở (107.617164ms)
+✔ DL15 phân bổ giá gói 10 triệu theo tỷ lệ → tổng 10 triệu, không thêm phải thu/bút toán (71.015629ms)
+✔ DL16 nhân viên ngoài phạm vi / tổ chức khác → RLS và RPC từ chối (198.102089ms)
+✔ DL17 tra cứu trước/sau ngày hiệu lực → giữ lịch sử, đúng số khách distinct (91.956542ms)
+✔ DL18 giữ chỗ hết hạn / lỗi khi áp dụng → giải phóng đúng, không mất block đã ký, retry được (198.83886ms)
+✔ DL19 miễn thuê phòng mới / giá chuyển tiếp cố định → đúng số thỏa thuận, không tự miễn gói (206.192859ms)
+✔ DL20 chia/gộp khi còn cam kết tương lai → chặn; giữ lịch sử mã phòng (82.475858ms)
+✔ DB03/DB04 16,5 triệu nhận 10 triệu → còn 6,5; cọc riêng; retry & phân bổ đồng thời không vượt (75.937848ms)
+✔ DB11 sổ: cấm DML trực tiếp, mất cân bằng bị từ chối, bút toán bất biến (87.568255ms)
+✔ Quy tắc chủ sở hữu: tiền thuê tính từ ngày nhận mặt bằng (kể cả NEXT_PERIOD) (168.399145ms)
+✔ Quyết định chủ sở hữu: giá mới từ ngày bàn giao, hạn thanh toán = ngày bàn giao, tiền vào TK công ty (86.483677ms)
+✔ A. Thuê thêm 202 giá 6.000.000 → 2 phòng, 45 m², 11.500.000/tháng (105.087019ms)
+✔ B. Giá trọn gói 10.000.000 → tổng đúng 10.000.000, không cộng giá riêng (65.32856ms)
+✔ C. Đổi từ 16/11 (tháng 30 ngày) → 7.750.000; đã phát hành 5.500.000 → chỉ tăng 2.250.000 (79.968751ms)
+✔ D. Trả trước 3 tháng → điều chỉnh từng kỳ, không tạo lại khoản đã thanh toán (86.109799ms)
+✔ E. Trả lại một phòng → giải phóng đúng phòng, hợp đồng giữ phòng còn lại (54.737805ms)
+ℹ tests 29
 ℹ suites 0
-ℹ pass 28
+ℹ pass 29
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2783.681017
+ℹ duration_ms 3066.063092
