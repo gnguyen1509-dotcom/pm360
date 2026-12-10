@@ -63,3 +63,9 @@ input, select, textarea { font: inherit; padding: 7px 9px; border: 1px solid #cb
   body { flex-direction: column; } .sidebar { width: 100%; height: auto; position: static; }
   .sidebar nav { display: flex; flex-wrap: wrap; gap: 4px; } .cols { grid-template-columns: 1fr; }
 }
+.login-box { max-width: 380px; margin: 80px auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
+.login-form { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.login-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.login-form input { padding: 8px 10px; font-size: 14px; }
+.user-box { margin-left: auto; display: flex; gap: 10px; align-items: center; font-size: 13px; }
+.login-wrap { flex: 1; padding: 24px; }

@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { randomUUID } from 'node:crypto';
 import { withUser, asSystem, errorMessage } from '@/lib/db';
-import { currentSub, asOfDate, DEMO_USERS } from '@/lib/demo';
+import { currentSub, asOfDate, DEMO_USERS, IS_DEMO } from '@/lib/demo';
+import { supabaseServer } from '@/lib/supabase';
 
 const back = (path: string, msg: string, kind: 'loi' | 'ok') =>
   `${path}${path.includes('?') ? '&' : '?'}${kind}=${encodeURIComponent(msg)}`;
@@ -12,10 +13,41 @@ const back = (path: string, msg: string, kind: 'loi' | 'ok') =>
 export async function switchRole(fd: FormData) {
   const role = String(fd.get('role'));
   const c = await cookies();
-  if (role in DEMO_USERS) c.set('pm360_role', role, { httpOnly: true, sameSite: 'lax', path: '/' });
+  if (IS_DEMO && role in DEMO_USERS) c.set('pm360_role', role, { httpOnly: true, sameSite: 'lax', path: '/' });
   const d = String(fd.get('asof') || '');
   if (/^\d{4}-\d{2}-\d{2}$/.test(d)) c.set('pm360_asof', d, { httpOnly: true, sameSite: 'lax', path: '/' });
   redirect(String(fd.get('back') || '/'));
+}
+
+/**
+ * Đăng nhập bằng Supabase Auth. Lần đầu đăng nhập, tài khoản Auth được nối với người dùng PM360 có cùng email
+ * (users.auth_subject = auth.users.id). Email phải đã xác nhận; email không có trong PM360 thì bị từ chối.
+ */
+export async function signIn(fd: FormData) {
+  const email = String(fd.get('email') || '').trim().toLowerCase();
+  const password = String(fd.get('password') || '');
+  const nxt = String(fd.get('next') || '/');
+  const safeNext = nxt.startsWith('/') && !nxt.startsWith('//') ? nxt : '/';
+  const fail = (m: string) => redirect(back('/dang-nhap' + (safeNext !== '/' ? `?next=${encodeURIComponent(safeNext)}` : ''), m, 'loi'));
+  if (IS_DEMO) redirect('/');
+  const sb = await supabaseServer();
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error || !data.user) fail('Email hoặc mật khẩu không đúng');
+  const u = data.user!;
+  if (!u.email_confirmed_at) { await sb.auth.signOut(); fail('Email chưa được xác nhận'); }
+  const linked = await asSystem(async (q) => {
+    await q(`UPDATE users SET auth_subject=$1, updated_at=now()
+              WHERE lower(email)=lower($2) AND status='ACTIVE' AND auth_subject IS DISTINCT FROM $1
+                AND NOT EXISTS (SELECT 1 FROM users x WHERE x.auth_subject=$1)`, [u.id, u.email]);
+    return (await q(`SELECT 1 FROM users WHERE auth_subject=$1 AND status='ACTIVE'`, [u.id])).length > 0;
+  });
+  if (!linked) { await sb.auth.signOut(); fail('Tài khoản chưa được cấp quyền trong PM360'); }
+  redirect(safeNext);
+}
+
+export async function signOut() {
+  if (!IS_DEMO) await (await supabaseServer()).auth.signOut();
+  redirect('/dang-nhap');
 }
 
 /** Tạo case điều chỉnh (nháp). Server tự dựng payload, không tin số tính từ trình duyệt. */

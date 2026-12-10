@@ -1,4 +1,4 @@
-# PM360 Web (Next.js 16, tiếng Việt) — chế độ demo
+# PM360 Web (Next.js 16, tiếng Việt)
 
 Giao diện chạy trên các RPC/RLS đã kiểm thử của giai đoạn 1. Dữ liệu demo hoàn toàn giả lập.
 
@@ -15,7 +15,8 @@ npm run e2e
 
 ## Cách hoạt động
 - Mỗi request chạy trong 1 transaction với `SET LOCAL ROLE authenticated` + JWT sub của người dùng → RLS và kiểm quyền RPC giống hệt Supabase.
-- Thanh trên: chọn **ngày báo cáo** (xem as-of quá khứ/tương lai) và **vai trò demo** (Chủ sở hữu / Quản lý tòa / Kế toán). Đây không phải xác thực an toàn; khi triển khai thật thay bằng Supabase Auth.
+- Đăng nhập thật bằng Supabase Auth (`/dang-nhap`, `proxy.ts` làm mới phiên). Tài khoản Auth nối với `users` theo email ở lần đăng nhập đầu (`auth_subject = auth.users.id`). Xem deploy/DEPLOY.md mục 3.
+- `PM360_DEMO=1`: bỏ đăng nhập, chọn **vai trò demo** ở thanh trên (không an toàn, chỉ để trình diễn).
 - "Áp dụng phụ lục" và "Sinh khoản thu" là tác vụ hệ thống (service role phía server), không chạy từ trình duyệt.
 
 ## Màn hình

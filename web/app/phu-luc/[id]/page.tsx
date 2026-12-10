@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { withUser, errorMessage } from '@/lib/db';
-import { currentSub, currentRole, DEMO_USERS } from '@/lib/demo';
+import { currentSub, currentUser } from '@/lib/demo';
 import { vnd, num, dmy, monthLabel, PRICING, CASE_STATUS, CASE_TYPE } from '@/lib/format';
 import { transitionCase, applyCase } from '../../actions';
 import Flash from '@/components/Flash';
@@ -12,7 +12,7 @@ type P = { params: Promise<{ id: string }>; searchParams: Promise<Record<string,
 export default async function CasePage({ params, searchParams }: P) {
   const { id } = await params;
   const sp = await searchParams;
-  const role = await currentRole();
+  const me = await currentUser();
   let d: any;
   try {
     d = await withUser(await currentSub(), async (q) => {
@@ -43,7 +43,7 @@ export default async function CasePage({ params, searchParams }: P) {
       <div className="crumb"><Link href="/phu-luc">Phụ lục</Link> / <Link href={`/hop-dong/${k.contract_id}`}>{k.contract_no}</Link> / {CASE_TYPE[k.type]}</div>
       <Flash sp={sp} />
       <h1>{CASE_TYPE[k.type]} – hiệu lực {dmy(k.effective_date)} <span className="badge">{CASE_STATUS[k.status]}</span></h1>
-      <p className="hint">Người lập: {k.requester ?? 'hệ thống'} · Người duyệt: {k.approver ?? '—'} · Lý do: {k.reason || '—'} · Vai trò đang dùng: {DEMO_USERS[role].name}</p>
+      <p className="hint">Người lập: {k.requester ?? 'hệ thống'} · Người duyệt: {k.approver ?? '—'} · Lý do: {k.reason || '—'} · Người đang dùng: {me?.name ?? '—'}</p>
       {k.last_error && <div className="alert loi">Lỗi lần áp dụng trước: {k.last_error}</div>}
 
       <div className="panel">
